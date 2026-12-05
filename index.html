@@ -1406,7 +1406,8 @@ async function prepararMensajesParaApi() {
     historial.push({ role: "user", content: texto }); 
     guardarChatActual(); 
     
-    document.getElementById('typingIndicator').style.display = 'block';
+  await sugerirGuardarRecuerdo(texto);
+ document.getElementById('typingIndicator').style.display = 'block';
     document.getElementById('sendBtn').disabled = true; scrollToBottom();
 
     try {
