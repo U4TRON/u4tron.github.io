@@ -709,6 +709,160 @@ window.onerror = function(msg, src, line) {
 
   function toggleSettings() { document.getElementById('settingsModal').classList.toggle('open'); }
 
+// ===== SISTEMA DE MEMORIA U4TRON =====
+
+let dbMemoriaU4 = null;
+
+function abrirDBMemoria() {
+  return new Promise((resolve, reject) => {
+    if (dbMemoriaU4) {
+      resolve(dbMemoriaU4);
+      return;
+    }
+
+    const solicitud = indexedDB.open('U4TRON_MEMORIA', 1);
+
+    solicitud.onupgradeneeded = function(e) {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('recuerdos')) {
+        db.createObjectStore('recuerdos', { keyPath: 'id' });
+      }
+    };
+
+    solicitud.onsuccess = function(e) {
+      dbMemoriaU4 = e.target.result;
+      resolve(dbMemoriaU4);
+    };
+
+    solicitud.onerror = function() {
+      reject(solicitud.error);
+    };
+  });
+}
+
+async function obtenerRecuerdos() {
+  const db = await abrirDBMemoria();
+
+  return new Promise((resolve, reject) => {
+    const transaccion = db.transaction('recuerdos', 'readonly');
+    const solicitud = transaccion.objectStore('recuerdos').getAll();
+
+    solicitud.onsuccess = () => resolve(solicitud.result);
+    solicitud.onerror = () => reject(solicitud.error);
+  });
+}
+
+async function guardarRecuerdo() {
+  const campo = document.getElementById('nuevoRecuerdo');
+  const texto = campo.value.trim();
+
+  if (!texto) return;
+
+  try {
+    const db = await abrirDBMemoria();
+
+    const recuerdo = {
+      id: Date.now().toString() + Math.random().toString(36).slice(2),
+      texto,
+      fecha: new Date().toISOString()
+    };
+
+    const transaccion = db.transaction('recuerdos', 'readwrite');
+    transaccion.objectStore('recuerdos').add(recuerdo);
+
+    transaccion.oncomplete = async () => {
+      campo.value = '';
+      await actualizarMemoria();
+    };
+
+    transaccion.onerror = () => {
+      alert('No se pudo guardar el recuerdo.');
+    };
+
+  } catch(e) {
+    alert('Error al acceder a la memoria.');
+  }
+}
+
+async function eliminarRecuerdo(id) {
+  if (!confirm('¿Eliminar este recuerdo?')) return;
+
+  const db = await abrirDBMemoria();
+  const transaccion = db.transaction('recuerdos', 'readwrite');
+
+  transaccion.objectStore('recuerdos').delete(id);
+  transaccion.oncomplete = actualizarMemoria;
+}
+
+async function borrarTodaMemoria() {
+  if (!confirm('¿Seguro que quieres eliminar TODOS los recuerdos?')) return;
+
+  const db = await abrirDBMemoria();
+  const transaccion = db.transaction('recuerdos', 'readwrite');
+
+  transaccion.objectStore('recuerdos').clear();
+  transaccion.oncomplete = actualizarMemoria;
+}
+
+async function actualizarMemoria() {
+  try {
+    const recuerdos = await obtenerRecuerdos();
+    const espacio = new Blob([JSON.stringify(recuerdos)]).size;
+
+    const formato = espacio < 1024
+      ? espacio + ' bytes'
+      : (espacio / 1024).toFixed(2) + ' KB';
+
+    document.getElementById('memoriaEstado').textContent =
+      'Recuerdos: ' + recuerdos.length +
+      ' | Espacio utilizado: ' + formato;
+
+    const lista = document.getElementById('listaRecuerdos');
+    lista.innerHTML = '';
+
+    recuerdos.forEach(recuerdo => {
+      const tarjeta = document.createElement('div');
+
+      tarjeta.style.cssText =
+        'border:1px solid var(--border-color); padding:10px; border-radius:8px; margin-bottom:10px;';
+
+      const contenido = document.createElement('p');
+      contenido.textContent = recuerdo.texto;
+      contenido.style.fontSize = '0.85rem';
+
+      const eliminar = document.createElement('button');
+      eliminar.textContent = 'Eliminar';
+      eliminar.style.background = '#cc0000';
+      eliminar.style.color = '#fff';
+      eliminar.onclick = () => eliminarRecuerdo(recuerdo.id);
+
+      tarjeta.appendChild(contenido);
+      tarjeta.appendChild(eliminar);
+      lista.appendChild(tarjeta);
+    });
+
+    if (!recuerdos.length) {
+      lista.textContent = 'Todavía no hay recuerdos guardados.';
+    }
+
+  } catch(e) {
+    document.getElementById('memoriaEstado').textContent =
+      'No se pudo cargar la memoria.';
+  }
+}
+
+async function abrirMemoria() {
+  toggleSettings();
+
+  document.getElementById('memoryModal').classList.add('open');
+
+  await actualizarMemoria();
+}
+
+function cerrarMemoria() {
+  document.getElementById('memoryModal').classList.remove('open');
+}
+
   function cambiarTema() {
     temaActual = document.getElementById('themeSelect').value;
     localStorage.setItem('u4tron_theme', temaActual);
