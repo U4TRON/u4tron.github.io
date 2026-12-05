@@ -784,6 +784,53 @@ async function guardarRecuerdo() {
   }
 }
 
+// ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
+
+async function sugerirGuardarRecuerdo(texto) {
+  const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
+
+  if (!patrones.test(texto)) return;
+
+  if (!confirm('¿Quieres que U4TRON recuerde esto?\n\n' + texto)) {
+    return;
+  }
+
+  try {
+    const db = await abrirDBMemoria();
+    const existentes = await obtenerRecuerdos();
+
+    const duplicado = existentes.some(
+      r => r.texto.toLowerCase() === texto.toLowerCase()
+    );
+
+    if (duplicado) {
+      alert('Este recuerdo ya existe.');
+      return;
+    }
+
+    const recuerdo = {
+      id: Date.now().toString() + Math.random().toString(36).slice(2),
+      texto: texto,
+      fecha: new Date().toISOString()
+    };
+
+    await new Promise((resolve, reject) => {
+      const transaccion = db.transaction('recuerdos', 'readwrite');
+
+      transaccion.objectStore('recuerdos').add(recuerdo);
+
+      transaccion.oncomplete = resolve;
+      transaccion.onerror = () => reject(transaccion.error);
+    });
+
+    alert('¡Recuerdo guardado correctamente!');
+
+  } catch (error) {
+    console.error('Error guardando recuerdo:', error);
+    alert('No se pudo guardar el recuerdo.');
+  }
+}
+
 async function eliminarRecuerdo(id) {
   if (!confirm('¿Eliminar este recuerdo?')) return;
 
