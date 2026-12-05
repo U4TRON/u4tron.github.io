@@ -1379,6 +1379,60 @@ async function prepararMensajesParaApi() {
     if (!texto) return;
     agregarMensaje(texto, 'user');
     input.value = ''; input.style.height = 'auto';
+// ===== RESPUESTAS A RECUERDOS PENDIENTES =====
+if (recuerdoPendiente) {
+  const respuesta = texto.trim().toLowerCase().replace(/[.!¡¿?]/g, '');
+
+  const acepta = /^(si|sí|claro|por supuesto|sí por favor|si por favor|claro que sí|claro que si)$/.test(respuesta);
+  const rechaza = /^(no|no gracias|ahora no|mejor no|no quiero)$/.test(respuesta);
+
+  if (acepta || rechaza) {
+    const recuerdo = recuerdoPendiente;
+    recuerdoPendiente = null;
+
+    historial.push({ role: "user", content: texto });
+    guardarChatActual();
+
+    let respuestaIA;
+
+    if (acepta) {
+      try {
+        const db = await abrirDBMemoria();
+
+        const nuevoRecuerdo = {
+          id: Date.now().toString() + Math.random().toString(36).slice(2),
+          texto: recuerdo,
+          fecha: new Date().toISOString()
+        };
+
+        await new Promise((resolve, reject) => {
+          const transaccion = db.transaction('recuerdos', 'readwrite');
+          transaccion.objectStore('recuerdos').add(nuevoRecuerdo);
+          transaccion.oncomplete = resolve;
+          transaccion.onerror = () => reject(transaccion.error);
+        });
+
+        respuestaIA = '¡Recuerdo guardado!';
+
+      } catch (error) {
+        console.error('Error guardando recuerdo:', error);
+        respuestaIA = 'No pude guardar el recuerdo. Inténtalo nuevamente.';
+      }
+
+    } else {
+      respuestaIA = 'Está bien, no lo guardaré.';
+    }
+
+    agregarMensaje(respuestaIA, 'ai', esCreador);
+    historial.push({ role: "assistant", content: respuestaIA });
+    guardarChatActual();
+    scrollToBottom();
+    return;
+  }
+
+  recuerdoPendiente = null;
+}
+// ===== FIN DE RESPUESTAS A RECUERDOS =====
 
     if (texto === 'SISTEMA_OVERRIDE_U4') {
       esCreador = true; comfyMode = false; document.body.classList.remove('comfy-mode'); document.getElementById('eyeBtn').innerText = 'O';
