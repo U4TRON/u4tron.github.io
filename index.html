@@ -331,6 +331,36 @@
     <button class="close-modal" onclick="toggleSettings()">Cerrar Ajustes</button>
   </div>
 </div>
+<div id="memoryModal">
+  <div class="modal-content">
+    <h2>MEMORIA DE U4TRON</h2>
+
+    <p id="memoriaEstado" style="font-size:0.8rem;">
+      Cargando memoria...
+    </p>
+
+    <div class="setting-group">
+      <label>Agregar recuerdo:</label>
+      <textarea id="nuevoRecuerdo"
+        placeholder="Escribe algo que U4TRON deba recordar..."
+        rows="3"
+        style="width:100%; background:var(--input-bg); color:var(--text-color); border:1px solid var(--border-color); border-radius:6px; padding:10px; font-family:inherit;"></textarea>
+
+      <button onclick="guardarRecuerdo()">Guardar recuerdo</button>
+    </div>
+
+    <div id="listaRecuerdos"></div>
+
+    <button onclick="borrarTodaMemoria()"
+      style="background:#cc0000; color:white;">
+      Eliminar toda la memoria
+    </button>
+
+    <button class="close-modal" onclick="cerrarMemoria()">
+      Volver a Ajustes
+    </button>
+  </div>
+</div>
 
 <div id="bgEditorModal">
   <div class="modal-content">
