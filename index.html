@@ -1227,20 +1227,39 @@ const prompts = {
   }
 
   function construirTabla(filas) {
-    const encabezado = celdasDeFila(filas[0]);
-    const cuerpo = filas.slice(2).map(celdasDeFila);
-    let cols = encabezado.length;
-    cuerpo.forEach(f => { if (f.length > cols) cols = f.length; });
-    let h = '<div class="tabla-wrap"><table><thead><tr>';
-    for (let i = 0; i < cols; i++) h += '<th>' + formatoInline(encabezado[i] || '') + '</th>';
-    h += '</tr></thead><tbody>';
-    cuerpo.forEach(fila => {
-      h += '<tr>';
-      for (let i = 0; i < cols; i++) h += '<td>' + formatoInline(fila[i] || '') + '</td>';
-      h += '</tr>';
-    });
-    return h + '</tbody></table></div>';
+  const encabezado = celdasDeFila(filas[0]);
+  const cuerpo = filas.slice(2).map(celdasDeFila);
+
+  let cols = encabezado.length;
+  cuerpo.forEach(f => {
+    if (f.length > cols) cols = f.length;
+  });
+
+  let h = '<div class="tabla-wrap"><table><thead><tr>';
+
+  for (let i = 0; i < cols; i++) {
+    h += '<th>' + formatoInline(encabezado[i] || '') + '</th>';
   }
+
+  h += '</tr></thead><tbody>';
+
+  cuerpo.forEach(fila => {
+    h += '<tr>';
+
+    for (let i = 0; i < cols; i++) {
+      const titulo = escaparHtml(encabezado[i] || '')
+        .replace(/"/g, '&quot;');
+
+      h += '<td data-label="' + titulo + '">' +
+        formatoInline(fila[i] || '') +
+        '</td>';
+    }
+
+    h += '</tr>';
+  });
+
+  return h + '</tbody></table></div>';
+}
 
   function formatearTexto(t) {
     const lineas = t.split('\n');
