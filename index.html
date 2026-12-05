@@ -50,8 +50,8 @@
   .history-item { padding: 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; border: 1px solid var(--border-color); }
   .history-item span { display: block; font-size: 0.6rem; opacity: 0.6; margin-top: 4px; }
 
-  #settingsModal, #infoModal, #bgEditorModal { position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 300; display: none; flex-direction: column; padding: 20px; }
-  #settingsModal.open, #infoModal.open, #bgEditorModal.open { display: flex; }
+  #settingsModal, #infoModal, #bgEditorModal, #memoryModal { position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 300; display: none; flex-direction: column; padding: 20px; }
+#settingsModal.open, #infoModal.open, #bgEditorModal.open, #memoryModal.open { display: flex; }
   .modal-content, .info-content { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; color: var(--text-color); display: flex; flex-direction: column; gap: 15px; max-width: 400px; margin: auto; width: 100%; max-height: 90vh; overflow-y: auto; }
   .modal-content h2, .info-content h2 { font-family: 'Orbitron'; text-align: center; margin-bottom: 10px; font-size: 1.1rem; }
   .setting-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
