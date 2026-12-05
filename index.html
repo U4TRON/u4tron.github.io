@@ -712,6 +712,7 @@ window.onerror = function(msg, src, line) {
 // ===== SISTEMA DE MEMORIA U4TRON =====
 
 let dbMemoriaU4 = null;
+let recuerdoPendiente = null;
 
 function abrirDBMemoria() {
   return new Promise((resolve, reject) => {
