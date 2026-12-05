@@ -788,48 +788,32 @@ async function guardarRecuerdo() {
 // ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
 
 async function sugerirGuardarRecuerdo(texto) {
-  const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
+const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
 
-  if (!patrones.test(texto)) return;
+if (!patrones.test(texto)) return;
 
-  if (!confirm('¿Quieres que U4TRON recuerde esto?\n\n' + texto)) {
-    return;
-  }
+if (recuerdoPendiente) return;
 
-  try {
-    const db = await abrirDBMemoria();
-    const existentes = await obtenerRecuerdos();
+try {
+const existentes = await obtenerRecuerdos();
 
-    const duplicado = existentes.some(
-      r => r.texto.toLowerCase() === texto.toLowerCase()
-    );
+const duplicado = existentes.some(
+  r => r.texto.toLowerCase() === texto.toLowerCase()
+);
 
-    if (duplicado) {
-      alert('Este recuerdo ya existe.');
-      return;
-    }
+if (duplicado) return;
 
-    const recuerdo = {
-      id: Date.now().toString() + Math.random().toString(36).slice(2),
-      texto: texto,
-      fecha: new Date().toISOString()
-    };
+recuerdoPendiente = texto;
 
-    await new Promise((resolve, reject) => {
-      const transaccion = db.transaction('recuerdos', 'readwrite');
+const pregunta = '¿Quieres que U4TRON recuerde esto?\n\n' + texto + '\n\nResponde sí o no.';
 
-      transaccion.objectStore('recuerdos').add(recuerdo);
+agregarMensaje(pregunta, 'ai', esCreador);
+historial.push({ role: "assistant", content: pregunta });
+guardarChatActual();
 
-      transaccion.oncomplete = resolve;
-      transaccion.onerror = () => reject(transaccion.error);
-    });
-
-    alert('¡Recuerdo guardado correctamente!');
-
-  } catch (error) {
-    console.error('Error guardando recuerdo:', error);
-    alert('No se pudo guardar el recuerdo.');
-  }
+} catch (error) {
+console.error('Error detectando recuerdos:', error);
+}
 }
 
 async function eliminarRecuerdo(id) {
