@@ -793,7 +793,7 @@ async function sugerirGuardarRecuerdo(texto) {
 
   if (!limpio || recuerdoPendiente) return;
 
-  // Buscar el mensaje anterior del usuario
+  // Obtener el mensaje anterior escrito por el usuario
   function obtenerMensajeAnteriorUsuario() {
     let saltarActual = true;
 
@@ -811,34 +811,40 @@ async function sugerirGuardarRecuerdo(texto) {
     return '';
   }
 
+  // Comandos que se refieren al mensaje anterior
   const ordenAnterior =
-    /\b(recuerda lo que te dije|recuerda lo anterior|guarda eso|recuerda aquello|remember what i told you)\b/i;
+    /\b(recuerda lo que te dije|recuerda lo anterior|guarda eso|recuerda aquello|recuerda lo que acabo de decirte|guarda lo que acabo de decirte|remember what i told you)\b/i;
 
+  // Comandos que se refieren al contenido de este mensaje
   const ordenActual =
-    /\b(recuerda esto|guarda esto|quiero que recuerdes esto|guarda lo que acabo de decirte|recuerda lo que acabo de decirte|save this|remember this)\b/i;
+    /\b(recuerda esto|guarda esto|quiero que recuerdes esto|save this|remember this)\b/i;
 
   let candidato = '';
   let guardarDirectamente = false;
 
-  // Órdenes que se refieren al mensaje anterior
   if (ordenAnterior.test(normalizado)) {
+
     candidato = obtenerMensajeAnteriorUsuario();
     guardarDirectamente = true;
 
-  // Órdenes que se refieren al mensaje actual
   } else if (ordenActual.test(normalizado)) {
+
+    // Quitar la orden y conservar el contenido original
     candidato = limpio
-      .replace(/^(.*?)(recuerda esto|guarda esto|quiero que recuerdes esto|guarda lo que acabo de decirte|recuerda lo que acabo de decirte|save this|remember this)[.!,:;\s]*/i, '$1')
+      .replace(/^(?:por favor\s+)?(?:quiero que recuerdes esto|recuerda esto|guarda esto|save this|remember this)\b\s*[:;,.-]?\s*/i, '')
+      .replace(/[,;:\s-]+(?:por favor\s+)?(?:recuerda esto|guarda esto|save this|remember this)\s*[.!?]*$/i, '')
       .trim();
 
     guardarDirectamente = true;
 
-    // Si la orden está sola, no guardar la propia orden.
-    if (!candidato) return;
+    // Si la orden está sola, utilizar el mensaje anterior
+    if (!candidato) {
+      candidato = obtenerMensajeAnteriorUsuario();
+    }
 
   } else {
 
-    // No guardar preguntas
+    // Evitar preguntas
     const esPregunta =
       /^(que|qué|cual|cuál|como|cómo|cuando|cuándo|donde|dónde|quien|quién|cuanto|cuánto|por que|por qué)\b/i.test(limpio);
 
@@ -855,6 +861,12 @@ async function sugerirGuardarRecuerdo(texto) {
 
   if (!candidato) return;
 
+  // Nunca guardar preguntas
+  const contenidoEsPregunta =
+    /^(que|qué|cual|cuál|como|cómo|cuando|cuándo|donde|dónde|quien|quién|cuanto|cuánto|por que|por qué)\b/i.test(candidato);
+
+  if (contenidoEsPregunta || candidato.includes('?') || candidato.includes('¿')) return;
+
   try {
     const existentes = await obtenerRecuerdos();
 
@@ -864,7 +876,7 @@ async function sugerirGuardarRecuerdo(texto) {
 
     if (duplicado) return;
 
-    // Guardado directo cuando existe una orden explícita
+    // Guardar directamente las órdenes explícitas
     if (guardarDirectamente) {
       const db = await abrirDBMemoria();
 
@@ -876,7 +888,9 @@ async function sugerirGuardarRecuerdo(texto) {
 
       await new Promise((resolve, reject) => {
         const transaccion = db.transaction('recuerdos', 'readwrite');
+
         transaccion.objectStore('recuerdos').add(nuevoRecuerdo);
+
         transaccion.oncomplete = resolve;
         transaccion.onerror = () => reject(transaccion.error);
       });
@@ -890,7 +904,7 @@ async function sugerirGuardarRecuerdo(texto) {
       return;
     }
 
-    // Sugerencia automática: preguntar antes de guardar
+    // Preguntar antes de guardar recuerdos detectados automáticamente
     recuerdoPendiente = candidato;
 
     const pregunta =
