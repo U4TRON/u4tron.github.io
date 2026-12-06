@@ -788,9 +788,13 @@ async function guardarRecuerdo() {
 // ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
 
 async function sugerirGuardarRecuerdo(texto) {
-const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
+const limpio = texto.trim();
 
-if (!patrones.test(texto)) return;
+if (!limpio || limpio.includes('?') || limpio.includes('¿')) return;
+
+const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is|guarda esto|guarda esa información|guarda esa informacion|quiero que recuerdes esto|recuerda esto|save this|remember this)\b/i;
+
+if (!patrones.test(limpio)) return;
 
 if (recuerdoPendiente) return;
 
@@ -798,14 +802,14 @@ try {
 const existentes = await obtenerRecuerdos();
 
 const duplicado = existentes.some(
-  r => r.texto.toLowerCase() === texto.toLowerCase()
+  r => r.texto.toLowerCase() === limpio.toLowerCase()
 );
 
 if (duplicado) return;
 
-recuerdoPendiente = texto;
+recuerdoPendiente = limpio;
 
-const pregunta = '¿Quieres que U4TRON recuerde esto?\n\n' + texto + '\n\nResponde sí o no.';
+const pregunta = '¿Quieres que U4TRON recuerde esto?\n\n' + limpio + '\n\nResponde sí o no.';
 
 agregarMensaje(pregunta, 'ai', esCreador);
 historial.push({ role: "assistant", content: pregunta });
