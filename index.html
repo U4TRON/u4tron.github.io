@@ -753,6 +753,86 @@ async function obtenerRecuerdos() {
   });
 }
 
+// ===== CONSULTAR MEMORIA DE U4TRON =====
+async function consultarRecuerdos(texto) {
+  const normalizar = texto =>
+    texto.toLocaleLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+  const mensaje = normalizar(texto);
+
+  const ordenGeneral =
+    /\b(revisa|revisar|consulta|consultar|muestra|mostrar|dime|ver)\b.*\b(recuerdos|memoria)\b|\b(que sabes de mi|que recuerdas de mi|revisa tus recuerdos|revisa tu memoria|muestra tu memoria)\b/i;
+
+  const ordenEspecifica =
+    /\b(busca|buscar|recuerda|revisa|consulta|comprueba)\b.*\b(recuerdos|memoria|dije|conte|contado|hablado|proyecto)\b|\b(yo ya te dije|ya te habia contado|recuerda lo que te dije|busca en tus recuerdos)\b/i;
+
+  if (!ordenGeneral.test(mensaje) && !ordenEspecifica.test(mensaje)) {
+    return null;
+  }
+
+  try {
+    const recuerdos = await obtenerRecuerdos();
+
+    if (!recuerdos || recuerdos.length === 0) {
+      return 'Todavía no tengo recuerdos guardados.';
+    }
+
+    // CONSULTA GENERAL: mostrar todos los recuerdos
+    if (ordenGeneral.test(mensaje)) {
+      const lista = recuerdos
+        .map(r => String(r.texto || '').trim())
+        .filter(Boolean);
+
+      if (!lista.length) {
+        return 'No encontré recuerdos guardados.';
+      }
+
+      return 'Estos son todos los recuerdos que tengo guardados:\n\n' +
+        lista.map((r, i) => (i + 1) + '. ' + r).join('\n');
+    }
+
+    // CONSULTA ESPECÍFICA: buscar por palabras relacionadas
+    const palabrasIgnoradas = [
+      'busca', 'buscar', 'recuerda', 'revisa', 'revisar',
+      'consulta', 'consultar', 'memoria', 'recuerdos',
+      'dije', 'conte', 'contado', 'hablado', 'sobre',
+      'acerca', 'usuario', 'tus', 'mis', 'que',
+      'lo', 'la', 'el', 'de', 'del', 'en', 'me',
+      'te', 'yo', 'ya', 'habia', 'mi', 'esto',
+      'aquello', 'cuando', 'donde'
+    ];
+
+    const palabras = mensaje
+      .replace(/[¿?¡!.,;:]/g, '')
+      .split(/\s+/)
+      .filter(p => p.length > 2 && !palabrasIgnoradas.includes(p));
+
+    if (!palabras.length) {
+      return '¿Sobre qué tema quieres que busque en mis recuerdos?';
+    }
+
+    const encontrados = recuerdos.filter(recuerdo => {
+      const contenido = normalizar(String(recuerdo.texto || ''));
+
+      return palabras.some(palabra => contenido.includes(palabra));
+    });
+
+    if (!encontrados.length) {
+      return 'Revisé mis recuerdos, pero no encontré información relacionada con ese tema.';
+    }
+
+    return 'Encontré estos recuerdos relacionados:\n\n' +
+      encontrados.map((r, i) => (i + 1) + '. ' + r.texto).join('\n');
+
+  } catch (error) {
+    console.error('Error consultando recuerdos:', error);
+    return 'No pude consultar mi memoria en este momento.';
+  }
+}
+// ===== FIN DE CONSULTAR MEMORIA =====
+
 async function guardarRecuerdo() {
   const campo = document.getElementById('nuevoRecuerdo');
   const texto = campo.value.trim();
@@ -1551,6 +1631,20 @@ if (recuerdoPendiente) {
     historial.push({ role: "user", content: texto }); 
     guardarChatActual(); 
     
+// ===== DETECTAR CONSULTAS DE MEMORIA =====
+const resultadoMemoria = await consultarRecuerdos(texto);
+
+if (resultadoMemoria !== null) {
+  agregarMensaje(resultadoMemoria, 'ai', esCreador);
+  historial.push({
+    role: "assistant",
+    content: resultadoMemoria
+  });
+  guardarChatActual();
+  scrollToBottom();
+  return;
+}
+// ===== FIN DE CONSULTAS DE MEMORIA =====
  document.getElementById('typingIndicator').style.display = 'block';
     document.getElementById('sendBtn').disabled = true; scrollToBottom();
 
