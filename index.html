@@ -1379,6 +1379,7 @@ async function prepararMensajesParaApi() {
     if (!texto) return;
     agregarMensaje(texto, 'user');
     input.value = ''; input.style.height = 'auto';
+
 // ===== RESPUESTAS A RECUERDOS PENDIENTES =====
 if (recuerdoPendiente) {
   const respuesta = texto.trim().toLowerCase().replace(/[.!¡¿?]/g, '');
@@ -1445,7 +1446,6 @@ if (recuerdoPendiente) {
     historial.push({ role: "user", content: texto }); 
     guardarChatActual(); 
     
-  await sugerirGuardarRecuerdo(texto);
  document.getElementById('typingIndicator').style.display = 'block';
     document.getElementById('sendBtn').disabled = true; scrollToBottom();
 
@@ -1468,6 +1468,7 @@ if (recuerdoPendiente) {
       if (data.choices && data.choices.length > 0) {
         const textoIA = data.choices[0].message.content;
         agregarMensaje(textoIA, 'ai', esCreador); historial.push({ role: "assistant", content: textoIA }); guardarChatActual();
+await sugerirGuardarRecuerdo(texto);
       } else { agregarMensaje("ERROR: Nucleo no responde.", 'ai', esCreador); }
     } catch (error) {
       document.getElementById('typingIndicator').style.display = 'none'; document.getElementById('sendBtn').disabled = false;
