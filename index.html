@@ -787,37 +787,67 @@ async function guardarRecuerdo() {
 
 // ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
 
+// ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
+
 async function sugerirGuardarRecuerdo(texto) {
-const limpio = texto.trim();
+  const limpio = texto.trim();
 
-if (!limpio || limpio.includes('?') || limpio.includes('¿')) return;
+  if (!limpio || recuerdoPendiente) return;
 
-const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is|guarda esto|guarda esa información|guarda esa informacion|quiero que recuerdes esto|recuerda esto|save this|remember this)\b/i;
+  // Detectar órdenes directas para recordar
+  const ordenGuardar = /\b(guarda esto|guarda esa información|guarda esa informacion|quiero que recuerdes esto|recuerda esto|guarda lo que acabo de decirte|recuerda lo que acabo de decirte|save this|remember this)\b/i;
 
-if (!patrones.test(limpio)) return;
+  let candidato = limpio;
 
-if (recuerdoPendiente) return;
+  if (ordenGuardar.test(limpio)) {
 
-try {
-const existentes = await obtenerRecuerdos();
+    // Buscar la respuesta anterior de U4TRON
+    let respuestaAnterior = '';
 
-const duplicado = existentes.some(
-  r => r.texto.toLowerCase() === limpio.toLowerCase()
-);
+    for (let i = historial.length - 2; i >= 0; i--) {
+      if (historial[i].role === 'assistant') {
+        respuestaAnterior = historial[i].content;
+        break;
+      }
+    }
 
-if (duplicado) return;
+    if (!respuestaAnterior) return;
 
-recuerdoPendiente = limpio;
+    candidato = respuestaAnterior;
 
-const pregunta = '¿Quieres que U4TRON recuerde esto?\n\n' + limpio + '\n\nResponde sí o no.';
+  } else {
 
-agregarMensaje(pregunta, 'ai', esCreador);
-historial.push({ role: "assistant", content: pregunta });
-guardarChatActual();
+    // Evitar preguntas, incluso sin signos de interrogación
+    const esPregunta = /^(que|qué|cual|cuál|como|cómo|cuando|cuándo|donde|dónde|quien|quién|cuanto|cuánto|por que|por qué)\b/i.test(limpio);
 
-} catch (error) {
-console.error('Error detectando recuerdos:', error);
-}
+    if (esPregunta || limpio.includes('?') || limpio.includes('¿')) return;
+
+    // Detectar información personal
+    const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
+
+    if (!patrones.test(limpio)) return;
+  }
+
+  try {
+    const existentes = await obtenerRecuerdos();
+
+    const duplicado = existentes.some(
+      r => r.texto.toLowerCase() === candidato.toLowerCase()
+    );
+
+    if (duplicado) return;
+
+    recuerdoPendiente = candidato;
+
+    const pregunta = '¿Quieres que U4TRON recuerde esto?\n\n' + candidato + '\n\nResponde sí o no.';
+
+    agregarMensaje(pregunta, 'ai', esCreador);
+    historial.push({ role: "assistant", content: pregunta });
+    guardarChatActual();
+
+  } catch (error) {
+    console.error('Error detectando recuerdos:', error);
+  }
 }
 
 async function eliminarRecuerdo(id) {
