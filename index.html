@@ -787,62 +787,119 @@ async function guardarRecuerdo() {
 
 // ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
 
-// ===== DETECTOR DE RECUERDOS AUTOMÁTICO =====
-
 async function sugerirGuardarRecuerdo(texto) {
   const limpio = texto.trim();
+  const normalizado = limpio.toLocaleLowerCase();
 
   if (!limpio || recuerdoPendiente) return;
 
-  // Detectar órdenes directas para recordar
-  const ordenGuardar = /\b(guarda esto|guarda esa información|guarda esa informacion|quiero que recuerdes esto|recuerda esto|guarda lo que acabo de decirte|recuerda lo que acabo de decirte|save this|remember this)\b/i;
+  // Buscar el mensaje anterior del usuario
+  function obtenerMensajeAnteriorUsuario() {
+    let saltarActual = true;
 
-  let candidato = limpio;
+    for (let i = historial.length - 1; i >= 0; i--) {
+      if (historial[i].role === 'user') {
+        if (saltarActual) {
+          saltarActual = false;
+          continue;
+        }
 
-  if (ordenGuardar.test(limpio)) {
-
-    // Buscar la respuesta anterior de U4TRON
-    let respuestaAnterior = '';
-
-    for (let i = historial.length - 2; i >= 0; i--) {
-      if (historial[i].role === 'assistant') {
-        respuestaAnterior = historial[i].content;
-        break;
+        return historial[i].content;
       }
     }
 
-    if (!respuestaAnterior) return;
+    return '';
+  }
 
-    candidato = respuestaAnterior;
+  const ordenAnterior =
+    /\b(recuerda lo que te dije|recuerda lo anterior|guarda eso|recuerda aquello|remember what i told you)\b/i;
+
+  const ordenActual =
+    /\b(recuerda esto|guarda esto|quiero que recuerdes esto|guarda lo que acabo de decirte|recuerda lo que acabo de decirte|save this|remember this)\b/i;
+
+  let candidato = '';
+  let guardarDirectamente = false;
+
+  // Órdenes que se refieren al mensaje anterior
+  if (ordenAnterior.test(normalizado)) {
+    candidato = obtenerMensajeAnteriorUsuario();
+    guardarDirectamente = true;
+
+  // Órdenes que se refieren al mensaje actual
+  } else if (ordenActual.test(normalizado)) {
+    candidato = limpio
+      .replace(/^(.*?)(recuerda esto|guarda esto|quiero que recuerdes esto|guarda lo que acabo de decirte|recuerda lo que acabo de decirte|save this|remember this)[.!,:;\s]*/i, '$1')
+      .trim();
+
+    guardarDirectamente = true;
+
+    // Si la orden está sola, no guardar la propia orden.
+    if (!candidato) return;
 
   } else {
 
-    // Evitar preguntas, incluso sin signos de interrogación
-    const esPregunta = /^(que|qué|cual|cuál|como|cómo|cuando|cuándo|donde|dónde|quien|quién|cuanto|cuánto|por que|por qué)\b/i.test(limpio);
+    // No guardar preguntas
+    const esPregunta =
+      /^(que|qué|cual|cuál|como|cómo|cuando|cuándo|donde|dónde|quien|quién|cuanto|cuánto|por que|por qué)\b/i.test(limpio);
 
     if (esPregunta || limpio.includes('?') || limpio.includes('¿')) return;
 
     // Detectar información personal
-    const patrones = /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
+    const patrones =
+      /\b(me gusta|me encantan|prefiero|mi favorito es|mi favorita es|mi película favorita es|recuerda que|quiero que recuerdes|remember that|i like|i love|i prefer|my favorite is)\b/i;
 
     if (!patrones.test(limpio)) return;
+
+    candidato = limpio;
   }
+
+  if (!candidato) return;
 
   try {
     const existentes = await obtenerRecuerdos();
 
     const duplicado = existentes.some(
-      r => r.texto.toLowerCase() === candidato.toLowerCase()
+      r => r.texto.toLocaleLowerCase() === candidato.toLocaleLowerCase()
     );
 
     if (duplicado) return;
 
+    // Guardado directo cuando existe una orden explícita
+    if (guardarDirectamente) {
+      const db = await abrirDBMemoria();
+
+      const nuevoRecuerdo = {
+        id: Date.now().toString() + Math.random().toString(36).slice(2),
+        texto: candidato,
+        fecha: new Date().toISOString()
+      };
+
+      await new Promise((resolve, reject) => {
+        const transaccion = db.transaction('recuerdos', 'readwrite');
+        transaccion.objectStore('recuerdos').add(nuevoRecuerdo);
+        transaccion.oncomplete = resolve;
+        transaccion.onerror = () => reject(transaccion.error);
+      });
+
+      const confirmacion = '¡Listo! He guardado ese recuerdo.';
+
+      agregarMensaje(confirmacion, 'ai', esCreador);
+      historial.push({ role: 'assistant', content: confirmacion });
+      guardarChatActual();
+
+      return;
+    }
+
+    // Sugerencia automática: preguntar antes de guardar
     recuerdoPendiente = candidato;
 
-    const pregunta = '¿Quieres que U4TRON recuerde esto?\n\n' + candidato + '\n\nResponde sí o no.';
+    const pregunta =
+      '¿Quieres que U4TRON recuerde esto?\n\n' +
+      candidato +
+      '\n\nResponde sí o no.';
 
     agregarMensaje(pregunta, 'ai', esCreador);
-    historial.push({ role: "assistant", content: pregunta });
+    historial.push({ role: 'assistant', content: pregunta });
     guardarChatActual();
 
   } catch (error) {
