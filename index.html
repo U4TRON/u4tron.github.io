@@ -1948,6 +1948,8 @@ await audio.play();
 } catch (error) {
 console.warn('Gemini TTS falló. Usando voz del teléfono:', error);
 
+alert('ERROR GEMINI: ' + error.message);
+
 if (window.audioGeminiActual) {
   window.audioGeminiActual.pause();
   window.audioGeminiActual = null;
