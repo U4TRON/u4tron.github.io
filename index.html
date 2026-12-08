@@ -1784,10 +1784,13 @@ function actualizarMotorVoz() {
   }
 
   function abrirVoz() {
-    toggleSettings();
-    document.getElementById('voiceModal').classList.add('open');
-    dibujarPresets(); llenarListaVoces(); refrescarSliders();
-  }
+  toggleSettings();
+  document.getElementById('voiceModal').classList.add('open');
+  actualizarMotorVoz();
+  dibujarPresets();
+  llenarListaVoces();
+  refrescarSliders();
+}
 
   function cerrarVoz() {
     document.getElementById('voiceModal').classList.remove('open');
