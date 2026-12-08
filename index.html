@@ -1874,28 +1874,140 @@ function actualizarMotorVoz() {
     return partes;
   }
 
-  function hablarTexto(texto) {
-    if (!('speechSynthesis' in window)) { alert('Este dispositivo no tiene voz.'); return; }
-    const limpio = prepararVoz(limpiarParaVoz(texto));
-    if (!limpio) return;
-    speechSynthesis.cancel();
-    setTimeout(() => {
-      const idioma = idiomaActual === 'en' ? 'en' : 'es';
-      const elegida = (vozConfig.voz && vocesListas.find(v => v.name === vozConfig.voz))
-                   || vocesListas.find(v => v.lang.toLowerCase().startsWith(idioma));
-      partirTexto(limpio, 220).forEach(parte => {
-        const u = new SpeechSynthesisUtterance(parte);
-        if (elegida) { u.voice = elegida; u.lang = elegida.lang; }
-        else { u.lang = idiomaActual === 'en' ? 'en-US' : 'es-ES'; }
-        u.pitch = vozConfig.pitch;
-        u.rate = vozConfig.rate;
-        u.onerror = (e) => {
-          if (e.error !== 'interrupted' && e.error !== 'canceled') alert('Voz falló: ' + e.error);
-        };
-        speechSynthesis.speak(u);
-      });
-    }, 100);
+  // ===== REPRODUCCIÓN DE VOZ GEMINI Y TELÉFONO =====
+
+async function hablarTexto(texto) {
+const limpio = prepararVoz(limpiarParaVoz(texto));
+if (!limpio) return;
+
+// Si está seleccionada la voz del teléfono
+if ((vozConfig.motor || 'telefono') !== 'gemini') {
+hablarTextoTelefono(texto);
+return;
+}
+
+try {
+// Detener cualquier reproducción anterior
+if ('speechSynthesis' in window) speechSynthesis.cancel();
+
+if (window.audioGeminiActual) {
+  window.audioGeminiActual.pause();
+  window.audioGeminiActual = null;
+}
+
+// Solicitar voz a Gemini
+const respuesta = await fetch(
+  'https://b1c7d68d-u4tron-proxy.beicon-studio.workers.dev/tts',
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      text: limpio,
+      voice: vozConfig.vozGemini || 'Charon'
+    })
   }
+);
+
+if (!respuesta.ok) {
+  throw new Error('Gemini respondió con error: ' + respuesta.status);
+}
+
+const datos = await respuesta.json();
+
+if (!datos.audioBase64) {
+  throw new Error('Gemini no devolvió audio');
+}
+
+// Convertir Base64 en audio reproducible
+const bytes = Uint8Array.from(
+  atob(datos.audioBase64),
+  caracter => caracter.charCodeAt(0)
+);
+
+const blob = new Blob(
+  [bytes],
+  { type: datos.mimeType || 'audio/wav' }
+);
+
+const audioURL = URL.createObjectURL(blob);
+const audio = new Audio(audioURL);
+
+window.audioGeminiActual = audio;
+
+audio.onended = () => {
+  URL.revokeObjectURL(audioURL);
+  if (window.audioGeminiActual === audio) {
+    window.audioGeminiActual = null;
+  }
+};
+
+await audio.play();
+
+} catch (error) {
+console.warn('Gemini TTS falló. Usando voz del teléfono:', error);
+
+if (window.audioGeminiActual) {
+  window.audioGeminiActual.pause();
+  window.audioGeminiActual = null;
+}
+
+// Respaldo automático
+hablarTextoTelefono(texto);
+
+}
+}
+
+// ===== VOZ ORIGINAL DEL TELÉFONO =====
+
+function hablarTextoTelefono(texto) {
+if (!('speechSynthesis' in window)) {
+alert('Este dispositivo no tiene voz.');
+return;
+}
+
+const limpio = prepararVoz(limpiarParaVoz(texto));
+if (!limpio) return;
+
+speechSynthesis.cancel();
+
+if (window.audioGeminiActual) {
+window.audioGeminiActual.pause();
+window.audioGeminiActual = null;
+}
+
+setTimeout(() => {
+const idioma = idiomaActual === 'en' ? 'en' : 'es';
+
+const elegida =
+  (vozConfig.voz && vocesListas.find(v => v.name === vozConfig.voz))
+  || vocesListas.find(v => v.lang.toLowerCase().startsWith(idioma));
+
+partirTexto(limpio, 220).forEach(parte => {
+  const u = new SpeechSynthesisUtterance(parte);
+
+  if (elegida) {
+    u.voice = elegida;
+    u.lang = elegida.lang;
+  } else {
+    u.lang = idiomaActual === 'en' ? 'en-US' : 'es-ES';
+  }
+
+  u.pitch = vozConfig.pitch;
+  u.rate = vozConfig.rate;
+
+  u.onerror = (e) => {
+    if (e.error !== 'interrupted' && e.error !== 'canceled') {
+      alert('Voz falló: ' + e.error);
+    }
+  };
+
+  speechSynthesis.speak(u);
+});
+
+}, 100);
+}
 
   function generarSonidoRobot(longitud) {
     if(!audioCtx) return; let i = 0;
