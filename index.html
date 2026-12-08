@@ -1882,6 +1882,7 @@ if (!limpio) return;
 
 // Si está seleccionada la voz del teléfono
 if ((vozConfig.motor || 'telefono') !== 'gemini') {
+alert('MOTOR SELECCIONADO: ' + vozConfig.motor);
 hablarTextoTelefono(texto);
 return;
 }
