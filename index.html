@@ -408,20 +408,46 @@
 <div id="voiceModal">
   <div class="modal-content">
     <h2>VOZ</h2>
+
     <div class="setting-group">
-      <label>Tipo de voz:</label>
-      <div class="voice-presets" id="voicePresets"></div>
+      <label>Motor de voz:</label>
+      <select id="voiceEngine" onchange="cambiarMotorVoz()">
+        <option value="telefono">Voz del teléfono</option>
+        <option value="gemini">Gemini AI</option>
+      </select>
     </div>
-    <div class="setting-group">
-      <label>Voz del teléfono:</label>
-      <select id="voiceSelect" onchange="cambiarVozTelefono()"></select>
+
+    <div class="setting-group" id="geminiVoiceGroup" style="display:none;">
+      <label>Voz de Gemini:</label>
+      <select id="geminiVoiceSelect" onchange="cambiarVozGemini()">
+        <option value="Charon">Charon</option>
+        <option value="Rami">Rami</option>
+        <option value="Fola">Fola</option>
+      </select>
     </div>
-    <div class="setting-group">
-      <label>Tono: <span id="pitchVal"></span></label>
-      <input type="range" id="pitchRange" min="0.3" max="2" step="0.1" oninput="ajustarVoz()">
-      <label>Velocidad: <span id="rateVal"></span></label>
-      <input type="range" id="rateRange" min="0.5" max="1.5" step="0.1" oninput="ajustarVoz()">
+
+    <div id="phoneVoiceSettings">
+      <div class="setting-group">
+        <label>Tipo de voz:</label>
+        <div class="voice-presets" id="voicePresets"></div>
+      </div>
+
+      <div class="setting-group">
+        <label>Voz del teléfono:</label>
+        <select id="voiceSelect" onchange="cambiarVozTelefono()"></select>
+      </div>
+
+      <div class="setting-group">
+        <label>Tono: <span id="pitchVal"></span></label>
+        <input type="range" id="pitchRange"
+          min="0.3" max="2" step="0.1" oninput="ajustarVoz()">
+
+        <label>Velocidad: <span id="rateVal"></span></label>
+        <input type="range" id="rateRange"
+          min="0.5" max="1.5" step="0.1" oninput="ajustarVoz()">
+      </div>
     </div>
+
     <button onclick="probarVoz()">Probar voz</button>
     <button class="close-modal" onclick="cerrarVoz()">Volver a Ajustes</button>
   </div>
