@@ -1744,6 +1744,37 @@ await sugerirGuardarRecuerdo(texto);
 
   function guardarVoz() { localStorage.setItem('u4tron_voz', JSON.stringify(vozConfig)); }
 
+// ===== CONFIGURACIÓN DE MOTORES DE VOZ =====
+
+if (!vozConfig.motor) vozConfig.motor = 'telefono';
+if (!vozConfig.vozGemini) vozConfig.vozGemini = 'Charon';
+
+function cambiarMotorVoz() {
+  vozConfig.motor = document.getElementById('voiceEngine').value;
+  guardarVoz();
+  actualizarMotorVoz();
+}
+
+function cambiarVozGemini() {
+  vozConfig.vozGemini = document.getElementById('geminiVoiceSelect').value;
+  guardarVoz();
+}
+
+function actualizarMotorVoz() {
+  const motor = vozConfig.motor || 'telefono';
+
+  document.getElementById('voiceEngine').value = motor;
+
+  document.getElementById('phoneVoiceSettings').style.display =
+    motor === 'telefono' ? 'block' : 'none';
+
+  document.getElementById('geminiVoiceGroup').style.display =
+    motor === 'gemini' ? 'block' : 'none';
+
+  document.getElementById('geminiVoiceSelect').value =
+    vozConfig.vozGemini || 'Charon';
+}
+
   if ('speechSynthesis' in window) {
     cargarVoces();
     speechSynthesis.onvoiceschanged = () => {
