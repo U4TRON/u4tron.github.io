@@ -1876,14 +1876,14 @@ function actualizarMotorVoz() {
 
   // ===== REPRODUCCIÓN DE VOZ GEMINI Y TELÉFONO =====
 
-async function hablarTexto(texto) {
+async function hablarTextoConMotor(texto) {
 const limpio = prepararVoz(limpiarParaVoz(texto));
 if (!limpio) return;
 
 // Si está seleccionada la voz del teléfono
 if ((vozConfig.motor || 'telefono') !== 'gemini') {
 alert('MOTOR SELECCIONADO: ' + vozConfig.motor);
-hablarTextoTelefono(texto);
+hablarTextoTelefonoConReintentos(texto);
 return;
 }
 
@@ -1959,14 +1959,14 @@ if (window.audioGeminiActual) {
 }
 
 // Respaldo automático
-hablarTextoTelefono(texto);
+hablarTextoTelefonoConReintentos(texto);
 
 }
 }
 
 // ===== VOZ ORIGINAL DEL TELÉFONO =====
 
-function hablarTextoTelefono(texto) {
+function hablarTextoTelefonoConReintentos(texto) {
 if (!('speechSynthesis' in window)) {
 alert('Este dispositivo no tiene voz.');
 return;
