@@ -1882,7 +1882,6 @@ if (!limpio) return;
 
 // Si está seleccionada la voz del teléfono
 if ((vozConfig.motor || 'telefono') !== 'gemini') {
-alert('MOTOR SELECCIONADO: ' + vozConfig.motor);
 hablarTextoTelefonoConReintentos(texto);
 return;
 }
@@ -1897,7 +1896,6 @@ if (window.audioGeminiActual) {
 }
 
 // Solicitar voz a Gemini
-alert('U4TRON está intentando conectar con Gemini');
 
 const respuesta = await fetch(
   'https://b1c7d68d-u4tron-proxy.beicon-studio.workers.dev/tts',
@@ -2866,7 +2864,7 @@ function agregarMensaje(texto, tipo, esCreadorStyle = false, noGuardar = false) 
     return prompt + notaFecha() + notaCopiar();
   }
 
-  function hablarTexto(texto) {
+  function hablarTextoViejo(texto) {
     if (!('speechSynthesis' in window)) { alert('Este dispositivo no tiene voz.'); return; }
     const limpio = prepararVoz(limpiarParaVoz(texto));
     if (!limpio) return;
@@ -2922,6 +2920,10 @@ function agregarMensaje(texto, tipo, esCreadorStyle = false, noGuardar = false) 
     if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise([div]).catch((err) => console.log('Error MathJax:', err)); }
   }
   
+function hablarTexto(texto) {
+    hablarTextoConMotor(texto);
+}
+
   window.onload = iniciarSecuencia;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
