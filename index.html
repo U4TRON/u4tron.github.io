@@ -1926,6 +1926,155 @@ function actualizarMotorVoz() {
     return partes;
   }
 
+/* ===== FUNCIONES DEL REPRODUCTOR FLOTANTE ===== */
+
+let u4tronVoiceMode = null;
+let u4tronVoiceDragging = false;
+let u4tronVoicePointer = null;
+
+function u4tronVoiceMostrarCarga() {
+  const boton = document.getElementById("u4tronVoicePlayer");
+  const icono = document.getElementById("u4tronVoiceIcon");
+
+  if (!boton || !icono) return;
+
+  boton.classList.add("visible", "loading");
+  icono.innerHTML = '<span class="voice-spinner"></span>';
+}
+
+function u4tronVoiceMostrarEstado(pausado) {
+  const boton = document.getElementById("u4tronVoicePlayer");
+  const icono = document.getElementById("u4tronVoiceIcon");
+
+  if (!boton || !icono) return;
+
+  boton.classList.add("visible");
+  boton.classList.remove("loading");
+  icono.textContent = pausado ? "▶" : "Ⅱ";
+}
+
+function u4tronVoiceOcultar() {
+  const boton = document.getElementById("u4tronVoicePlayer");
+
+  if (boton) {
+    boton.classList.remove("visible", "loading");
+  }
+}
+
+function u4tronVoiceConfigurar() {
+  const boton = document.getElementById('u4tronVoicePlayer');
+  if (!boton || boton.dataset.configurado === 'si') return;
+  boton.dataset.configurado = 'si';
+
+  const posicion = localStorage.getItem('u4tron_voice_position');
+
+  if (posicion) {
+    try {
+      const p = JSON.parse(posicion);
+
+      if (Number.isFinite(p.left) && Number.isFinite(p.top)) {
+        boton.style.left = p.left + 'px';
+        boton.style.top = p.top + 'px';
+        boton.style.right = 'auto';
+        boton.style.bottom = 'auto';
+      }
+    } catch (e) {}
+  }
+
+  boton.addEventListener('click', () => {
+    if (u4tronVoiceDragging) {
+      u4tronVoiceDragging = false;
+      return;
+    }
+
+    if (u4tronVoiceMode === 'gemini' && window.audioGeminiActual) {
+      const audio = window.audioGeminiActual;
+
+      if (audio.paused) audio.play().catch(console.warn);
+      else audio.pause();
+
+      return;
+    }
+
+    if (u4tronVoiceMode === 'telefono' && 'speechSynthesis' in window) {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      else if (speechSynthesis.speaking) speechSynthesis.pause();
+    }
+  });
+
+  boton.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+
+    u4tronVoicePointer = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      left: boton.getBoundingClientRect().left,
+      top: boton.getBoundingClientRect().top,
+      moved: false
+    };
+
+    boton.setPointerCapture(e.pointerId);
+  });
+
+  boton.addEventListener('pointermove', e => {
+    if (!u4tronVoicePointer || e.pointerId !== u4tronVoicePointer.id) return;
+
+    const dx = e.clientX - u4tronVoicePointer.startX;
+    const dy = e.clientY - u4tronVoicePointer.startY;
+
+    if (!u4tronVoicePointer.moved && Math.hypot(dx, dy) > 7) {
+      u4tronVoicePointer.moved = true;
+      u4tronVoiceDragging = true;
+    }
+
+    if (!u4tronVoicePointer.moved) return;
+
+    const left = Math.max(0, Math.min(
+      window.innerWidth - boton.offsetWidth,
+      u4tronVoicePointer.left + dx
+    ));
+
+    const top = Math.max(0, Math.min(
+      window.innerHeight - boton.offsetHeight,
+      u4tronVoicePointer.top + dy
+    ));
+
+    boton.style.left = left + 'px';
+    boton.style.top = top + 'px';
+    boton.style.right = 'auto';
+    boton.style.bottom = 'auto';
+  });
+
+  const terminarArrastre = e => {
+    if (!u4tronVoicePointer || e.pointerId !== u4tronVoicePointer.id) return;
+
+    if (u4tronVoicePointer.moved) {
+      const r = boton.getBoundingClientRect();
+
+      localStorage.setItem(
+        'u4tron_voice_position',
+        JSON.stringify({left: r.left, top: r.top})
+      );
+
+      setTimeout(() => {
+        u4tronVoiceDragging = false;
+      }, 250);
+    }
+
+    u4tronVoicePointer = null;
+  };
+
+  boton.addEventListener('pointerup', terminarArrastre);
+  boton.addEventListener('pointercancel', terminarArrastre);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', u4tronVoiceConfigurar);
+} else {
+  u4tronVoiceConfigurar();
+}
+
   // ===== REPRODUCCIÓN DE VOZ GEMINI Y TELÉFONO =====
 
 async function hablarTextoConMotor(texto) {
@@ -1937,6 +2086,9 @@ if ((vozConfig.motor || 'telefono') !== 'gemini') {
 hablarTextoTelefonoConReintentos(texto);
 return;
 }
+
+u4tronVoiceMode = 'gemini';
+u4tronVoiceMostrarCarga();
 
 try {
 // Detener cualquier reproducción anterior
@@ -1989,11 +2141,24 @@ const audio = new Audio(audioURL);
 
 window.audioGeminiActual = audio;
 
+audio.onplay = () => {
+  u4tronVoiceMostrarEstado(false);
+};
+
+audio.onpause = () => {
+  if (window.audioGeminiActual === audio && !audio.ended) {
+    u4tronVoiceMostrarEstado(true);
+  }
+};
+
 audio.onended = () => {
   URL.revokeObjectURL(audioURL);
+
   if (window.audioGeminiActual === audio) {
     window.audioGeminiActual = null;
   }
+
+  u4tronVoiceOcultar();
 };
 
 await audio.play();
@@ -2024,6 +2189,8 @@ return;
 
 const limpio = prepararVoz(limpiarParaVoz(texto));
 if (!limpio) return;
+u4tronVoiceMode = 'telefono';
+u4tronVoiceMostrarCarga();
 
 speechSynthesis.cancel();
 
@@ -2039,7 +2206,9 @@ const elegida =
   (vozConfig.voz && vocesListas.find(v => v.name === vozConfig.voz))
   || vocesListas.find(v => v.lang.toLowerCase().startsWith(idioma));
 
-partirTexto(limpio, 220).forEach(parte => {
+const partesVoz = partirTexto(limpio, 220);
+
+partesVoz.forEach((parte, indice) => {
   const u = new SpeechSynthesisUtterance(parte);
 
   if (elegida) {
@@ -2049,14 +2218,28 @@ partirTexto(limpio, 220).forEach(parte => {
     u.lang = idiomaActual === 'en' ? 'en-US' : 'es-ES';
   }
 
-  u.pitch = vozConfig.pitch;
-  u.rate = vozConfig.rate;
+u.onstart = () => {
+  u4tronVoiceMostrarEstado(false);
+};
 
-  u.onerror = (e) => {
-    if (e.error !== 'interrupted' && e.error !== 'canceled') {
-      alert('Voz falló: ' + e.error);
-    }
-  };
+u.onend = () => {
+  if (indice === partesVoz.length - 1) {
+    u4tronVoiceOcultar();
+  }
+};
+
+u.pitch = vozConfig.pitch;
+u.rate = vozConfig.rate;
+
+u.onerror = (e) => {
+  if (e.error !== 'interrupted' && e.error !== 'canceled') {
+    alert('Voz falló: ' + e.error);
+  }
+
+  if (indice === partesVoz.length - 1) {
+    u4tronVoiceOcultar();
+  }
+};
 
   speechSynthesis.speak(u);
 });
