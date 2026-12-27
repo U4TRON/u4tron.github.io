@@ -260,12 +260,64 @@
   .term-linea { display: flex; align-items: center; gap: 6px; background: #000; border: 1px solid #0a3d14; border-radius: 6px; padding: 6px 8px; }
   .term-linea span { color: #00ff41; font-family: 'Roboto Mono', monospace; }
   #termInput { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #00ff41; font-family: 'Roboto Mono', monospace; font-size: 0.9rem; }
+
+/* ===== REPRODUCTOR FLOTANTE U4TRON ===== */
+
+#u4tronVoicePlayer {
+  position: fixed;
+  right: 22px;
+  bottom: 110px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #111;
+  border: 2px solid #00eaff;
+  color: #00eaff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  z-index: 99999;
+  box-shadow: 0 0 15px #00eaff66;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#u4tronVoicePlayer.visible {
+  display: flex;
+}
+
+#u4tronVoicePlayer.loading {
+  border-color: #a855f7;
+  color: #a855f7;
+}
+
+#u4tronVoicePlayer .voice-spinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid #444;
+  border-top-color: #a855f7;
+  border-radius: 50%;
+  animation: u4tronSpin 0.8s linear infinite;
+}
+
+@keyframes u4tronSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 </style>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 
 <div id="bootScreen"></div>
+
+<button id="u4tronVoicePlayer" type="button" aria-label="Controlar reproducción">
+  <span id="u4tronVoiceIcon">Ⅱ</span>
+</button>
 
 <div id="bloqueoOverlay"><p id="bloqueoMsg"></p></div>
 
