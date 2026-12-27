@@ -261,52 +261,260 @@
   .term-linea span { color: #00ff41; font-family: 'Roboto Mono', monospace; }
   #termInput { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #00ff41; font-family: 'Roboto Mono', monospace; font-size: 0.9rem; }
 
-/* ===== REPRODUCTOR FLOTANTE U4TRON ===== */
+
+/* ===== U4TRON VOICE PLAYER — OBSIDIAN GOLD ===== */
 
 #u4tronVoicePlayer {
   position: fixed;
   right: 22px;
   bottom: 110px;
+
   width: 58px;
   height: 58px;
-  border-radius: 50%;
-  background: #111;
-  border: 2px solid #00eaff;
-  color: #00eaff;
+  min-width: 58px;
+  min-height: 58px;
+
+  padding: 0;
+  border: none;
+  border-radius: 0;
+
+  background: transparent;
+  color: #f8e8bd;
+
   display: none;
   align-items: center;
   justify-content: center;
-  font-size: 25px;
+
+  font-size: 24px;
   z-index: 99999;
-  box-shadow: 0 0 15px #00eaff66;
+
   cursor: grab;
   touch-action: none;
   user-select: none;
+
+  filter:
+    drop-shadow(0 0 5px #a879ff66)
+    drop-shadow(0 0 10px #d6ad5c55);
+
+  transition:
+    filter 0.3s ease,
+    transform 0.3s ease;
 }
+
+/* ===== CONTORNO DORADO ===== */
+
+#u4tronVoicePlayer::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+
+  background: linear-gradient(
+    145deg,
+    #fff1bd,
+    #b88738 35%,
+    #f5d995 55%,
+    #77501e 80%,
+    #e9c778
+  );
+
+  clip-path: polygon(
+    50% 0%,
+    67% 10%,
+    91% 12%,
+    88% 32%,
+    100% 50%,
+    88% 68%,
+    91% 88%,
+    67% 90%,
+    50% 100%,
+    33% 90%,
+    9% 88%,
+    12% 68%,
+    0% 50%,
+    12% 32%,
+    9% 12%,
+    33% 10%
+  );
+
+  animation: u4tronGoldGlow 3s ease-in-out infinite;
+}
+
+/* ===== NÚCLEO OBSIDIANA ===== */
+
+#u4tronVoicePlayer::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+
+  background: radial-gradient(
+    circle at 50% 35%,
+    #30233e,
+    #100d18 58%,
+    #050507 100%
+  );
+
+  clip-path: polygon(
+    50% 0%,
+    69% 12%,
+    88% 14%,
+    86% 34%,
+    100% 50%,
+    86% 66%,
+    88% 86%,
+    69% 88%,
+    50% 100%,
+    31% 88%,
+    12% 86%,
+    14% 66%,
+    0% 50%,
+    14% 34%,
+    12% 14%,
+    31% 12%
+  );
+
+  box-shadow:
+    inset 0 0 10px #a879ff55,
+    inset 0 0 4px #e8c77b;
+}
+
+/* ===== ICONO CENTRAL ===== */
+
+#u4tronVoicePlayer #u4tronVoiceIcon {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  color: #fff0c8;
+  font-size: 23px;
+  font-weight: bold;
+
+  text-shadow:
+    0 0 5px #fff0c8,
+    0 0 12px #a879ff,
+    0 0 18px #a879ff88;
+
+  transition: transform 0.25s ease;
+}
+
+/* ===== APARICIÓN ===== */
 
 #u4tronVoicePlayer.visible {
   display: flex;
+  animation: u4tronAppear 0.45s ease both;
 }
 
+/* ===== CARGA ===== */
+
 #u4tronVoicePlayer.loading {
-  border-color: #a855f7;
-  color: #a855f7;
+  filter:
+    drop-shadow(0 0 8px #b78aff)
+    drop-shadow(0 0 15px #a879ff88);
+}
+
+#u4tronVoicePlayer.loading::before {
+  animation: u4tronLoadingGold 1.5s linear infinite;
 }
 
 #u4tronVoicePlayer .voice-spinner {
+  position: relative;
+  z-index: 3;
+
   width: 25px;
   height: 25px;
-  border: 3px solid #444;
-  border-top-color: #a855f7;
+
+  border: 3px solid #59452d;
+  border-top-color: #f9dda0;
+  border-right-color: #a879ff;
+
   border-radius: 50%;
+
   animation: u4tronSpin 0.8s linear infinite;
+
+  box-shadow: 0 0 10px #a879ff88;
 }
+
+/* ===== ARRASTRE ===== */
+
+#u4tronVoicePlayer:active {
+  cursor: grabbing;
+}
+
+#u4tronVoicePlayer.dragging {
+  filter:
+    blur(1.2px)
+    drop-shadow(0 0 12px #a879ff)
+    drop-shadow(0 0 20px #d6ad5c);
+
+  transform: scale(1.08);
+
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease;
+}
+
+/* ===== REBOTE AL SOLTAR ===== */
+
+#u4tronVoicePlayer.released {
+  filter:
+    drop-shadow(0 0 8px #f5d995)
+    drop-shadow(0 0 18px #a879ff);
+
+  animation: u4tronRelease 0.4s ease;
+}
+
+/* ===== ANIMACIONES ===== */
 
 @keyframes u4tronSpin {
   to {
     transform: rotate(360deg);
   }
 }
+
+@keyframes u4tronGoldGlow {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.3);
+  }
+}
+
+@keyframes u4tronLoadingGold {
+  to {
+    transform: rotate(360deg);
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes u4tronAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes u4tronRelease {
+  0% {
+    transform: scale(1.08);
+  }
+  55% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 
 </style>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -2025,8 +2233,8 @@ function u4tronVoiceConfigurar() {
 
     if (!u4tronVoicePointer.moved && Math.hypot(dx, dy) > 7) {
       u4tronVoicePointer.moved = true;
-      u4tronVoiceDragging = true;
-    }
+u4tronVoiceDragging = true;
+boton.classList.add('dragging');
 
     if (!u4tronVoicePointer.moved) return;
 
@@ -2047,23 +2255,30 @@ function u4tronVoiceConfigurar() {
   });
 
   const terminarArrastre = e => {
-    if (!u4tronVoicePointer || e.pointerId !== u4tronVoicePointer.id) return;
+  if (!u4tronVoicePointer || e.pointerId !== u4tronVoicePointer.id) return;
 
-    if (u4tronVoicePointer.moved) {
-      const r = boton.getBoundingClientRect();
+  if (u4tronVoicePointer.moved) {
+    const r = boton.getBoundingClientRect();
 
-      localStorage.setItem(
-        'u4tron_voice_position',
-        JSON.stringify({left: r.left, top: r.top})
-      );
+    localStorage.setItem(
+      'u4tron_voice_position',
+      JSON.stringify({left: r.left, top: r.top})
+    );
 
-      setTimeout(() => {
-        u4tronVoiceDragging = false;
-      }, 250);
-    }
+    boton.classList.remove('dragging');
+    boton.classList.add('released');
 
-    u4tronVoicePointer = null;
-  };
+    setTimeout(() => {
+      u4tronVoiceDragging = false;
+    }, 250);
+
+    setTimeout(() => {
+      boton.classList.remove('released');
+    }, 450);
+  }
+
+  u4tronVoicePointer = null;
+};
 
   boton.addEventListener('pointerup', terminarArrastre);
   boton.addEventListener('pointercancel', terminarArrastre);
