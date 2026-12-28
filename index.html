@@ -2232,11 +2232,12 @@ function u4tronVoiceConfigurar() {
     const dy = e.clientY - u4tronVoicePointer.startY;
 
     if (!u4tronVoicePointer.moved && Math.hypot(dx, dy) > 7) {
-      u4tronVoicePointer.moved = true;
-u4tronVoiceDragging = true;
-boton.classList.add('dragging');
+  u4tronVoicePointer.moved = true;
+  u4tronVoiceDragging = true;
+  boton.classList.add('dragging');
+}
 
-    if (!u4tronVoicePointer.moved) return;
+if (!u4tronVoicePointer.moved) return;
 
     const left = Math.max(0, Math.min(
       window.innerWidth - boton.offsetWidth,
