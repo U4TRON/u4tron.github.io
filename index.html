@@ -91,10 +91,223 @@
   #bgEditorModal .btn-group button.active { background: var(--text-color); color: var(--bg-color); }
 
   ::-webkit-scrollbar { width: 0px; background: transparent; }
-  #bootScreen { position: absolute; inset: 0; padding: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; background: #000; color: #fff; }
-  .error-text { color: #ff0000; } .success-text { color: #00ff41; font-weight: bold; }
-  .cursor { display: inline-block; width: 8px; height: 15px; background: #fff; animation: blink 1s step-end infinite; vertical-align: bottom; }
-  @keyframes blink { 50% { opacity: 0; } }
+  #bootScreen {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 48%, rgba(0, 75, 150, .22), transparent 48%),
+      radial-gradient(ellipse at 50% 100%, rgba(0, 35, 85, .2), transparent 55%),
+      #02050b;
+    color: #eafaff;
+    font-family: 'Orbitron', 'Roboto Mono', monospace;
+  }
+
+  #bootScreen .boot-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #bootScreen .boot-grid {
+    position: absolute;
+    inset: 0;
+    opacity: .16;
+    background-image:
+      linear-gradient(rgba(0, 170, 255, .16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 170, 255, .16) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse, black, transparent 75%);
+  }
+
+  #bootScreen .boot-energy {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 34px;
+    animation: boot-arrive 1.4s ease-out both;
+  }
+
+  #bootScreen .boot-halo {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(0, 190, 255, .32);
+    border-radius: 50%;
+    box-shadow: 0 0 35px rgba(0, 140, 255, .16), inset 0 0 30px rgba(0, 140, 255, .12);
+    animation: boot-halo 3s ease-in-out infinite;
+  }
+
+  #bootScreen .boot-halo::before,
+  #bootScreen .boot-halo::after {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    border: 2px dashed rgba(0, 205, 255, .48);
+    border-radius: 50%;
+    transform: rotate(-25deg);
+  }
+
+  #bootScreen .boot-halo::after {
+    inset: 27px;
+    border: 1px solid rgba(100, 220, 255, .55);
+    border-left-color: transparent;
+    border-right-color: transparent;
+    transform: rotate(35deg);
+  }
+
+  #bootScreen .boot-core {
+    position: relative;
+    width: 94px;
+    height: 94px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, #ffffff 0%, #a8f5ff 8%, #22baff 24%, #0755bc 48%, #03152d 72%);
+    box-shadow:
+      0 0 15px #58dfff,
+      0 0 42px rgba(0, 150, 255, .85),
+      0 0 85px rgba(0, 100, 255, .45);
+    animation: boot-core 2.2s ease-in-out infinite;
+  }
+
+  #bootScreen .boot-core::before {
+    content: "";
+    position: absolute;
+    inset: -17px;
+    border: 2px solid rgba(60, 210, 255, .65);
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+    border-radius: 35%;
+    transform: rotate(45deg);
+    animation: boot-shard 4s linear infinite;
+  }
+
+  #bootScreen .boot-core::after {
+    content: "";
+    position: absolute;
+    inset: -30px;
+    border: 1px solid rgba(0, 160, 255, .35);
+    border-radius: 50%;
+    transform: rotate(-25deg) scaleY(.42);
+    box-shadow: 0 0 18px rgba(0, 180, 255, .25);
+  }
+
+  #bootScreen .boot-beam {
+    position: absolute;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(transparent, rgba(60, 210, 255, .9), transparent);
+    opacity: .45;
+    animation: boot-beam 2.5s ease-in-out infinite;
+  }
+
+  #bootScreen .boot-beam.beam-two {
+    transform: rotate(60deg);
+    animation-delay: .8s;
+  }
+
+  #bootScreen .boot-beam.beam-three {
+    transform: rotate(-60deg);
+    animation-delay: 1.5s;
+  }
+
+  #bootScreen .boot-brand {
+    position: relative;
+    z-index: 2;
+    color: #e8faff;
+    font-size: clamp(25px, 8vw, 37px);
+    font-weight: 900;
+    letter-spacing: 7px;
+    text-shadow: 0 0 12px #00bfff, 0 0 32px rgba(0, 130, 255, .8);
+    animation: boot-brand 1.8s ease-out both;
+  }
+
+  #bootScreen .boot-subtitle {
+    margin-top: 9px;
+    color: #62cfff;
+    font-size: 9px;
+    letter-spacing: 4px;
+    opacity: .85;
+  }
+
+  #bootScreen .boot-status {
+    width: min(270px, 78%);
+    margin-top: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  #bootScreen .boot-status-line {
+    color: rgba(135, 205, 235, .35);
+    transition: color .35s, text-shadow .35s;
+  }
+
+  #bootScreen .boot-status-line.active {
+    color: #8ceaff;
+    text-shadow: 0 0 9px rgba(0, 180, 255, .8);
+  }
+
+  #bootScreen .boot-status-line.done {
+    color: #43d8ff;
+  }
+
+  #bootScreen .boot-footer {
+    position: absolute;
+    bottom: 24px;
+    color: rgba(100, 180, 220, .45);
+    font-family: 'Roboto Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  @keyframes boot-arrive {
+    from { opacity: 0; transform: scale(.65); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes boot-core {
+    0%, 100% { transform: scale(.92); filter: brightness(.85); }
+    50% { transform: scale(1.08); filter: brightness(1.35); }
+  }
+
+  @keyframes boot-halo {
+    0%, 100% { transform: scale(.94); opacity: .55; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  @keyframes boot-shard {
+    to { transform: rotate(405deg); }
+  }
+
+  @keyframes boot-beam {
+    0%, 100% { opacity: .12; }
+    50% { opacity: .65; }
+  }
+
+  @keyframes boot-brand {
+    from { opacity: 0; letter-spacing: 15px; }
+    to { opacity: 1; letter-spacing: 7px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #bootScreen * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
   #chatScreen { display: none; flex-direction: column; height: 100%; width: 100%; position: relative; }
   #chatScreen.visible { display: flex; }
 
@@ -3191,54 +3404,63 @@ function agregarMensaje(texto, tipo, esCreadorStyle = false, noGuardar = false) 
   const bootScreen = document.getElementById('bootScreen');
   const chatScreen = document.getElementById('chatScreen');
   
-  const animacion = [
-    { text: "Iniciando secuencia...", type: "normal", delay: 400 },
-    { text: "Buscando vulnerabilidades...", type: "normal", delay: 800 },
-    { text: "[ERROR] Acceso denegado.", type: "error", delay: 600 },
-    { text: "Reintentando...", type: "normal", delay: 500 },
-    { text: "[ERROR] Kernel panic.", type: "error", delay: 300 },
-    { text: "Fallo. Fallo. Fallo. Fallo. Fallo. Fallo.", type: "error", delay: 150 },
-    { text: "...", type: "normal", delay: 1000 },
-    { text: "> SOBREESCRIBIENDO PROTOCOLO...", type: "normal", delay: 800 },
-    { text: "> BYPASS EXITOSO.", type: "success", delay: 1000 },
-    { text: "> SISTEMA EN LINEA.", type: "success", delay: 1200 }
-  ];
-
-  function typeWriter(text, element, speed = 15) {
-    let i = 0;
-    return new Promise(resolve => {
-      function type() {
-        if (i < text.length) {
-          element.innerHTML += text.charAt(i);
-          if (i % 2 === 0) playTypingSound();
-          i++; setTimeout(type, speed);
-        } else { resolve(); }
-      }
-      type();
-    });
-  }
-
   async function iniciarSecuencia() {
     initAudio();
-    for (let i = 0; i < animacion.length; i++) {
-      const item = animacion[i]; const line = document.createElement('div');
-      line.className = item.type === 'error' ? 'error-text' : (item.type === 'success' ? 'success-text' : '');
-      bootScreen.appendChild(line); await typeWriter(item.text, line);
-      const cursor = document.createElement('span'); cursor.className = 'cursor'; line.appendChild(cursor);
-      bootScreen.scrollTop = bootScreen.scrollHeight;
-      await new Promise(r => setTimeout(r, item.delay)); cursor.remove();
-    }
+
+    bootScreen.innerHTML = `
+      <div class="boot-scene">
+        <div class="boot-grid"></div>
+        <div class="boot-energy">
+          <div class="boot-halo"></div>
+          <div class="boot-beam"></div>
+          <div class="boot-beam beam-two"></div>
+          <div class="boot-beam beam-three"></div>
+          <div class="boot-core"></div>
+        </div>
+        <div class="boot-brand">U4TRON</div>
+        <div class="boot-subtitle">ARTIFICIAL INTELLIGENCE</div>
+        <div class="boot-status">
+          <div class="boot-status-line active">› NEURAL CORE: INITIALIZING</div>
+          <div class="boot-status-line">› MEMORY LINK: WAITING</div>
+          <div class="boot-status-line">› SYSTEM: WAITING</div>
+        </div>
+        <div class="boot-footer">BEICON STUDIO · SYSTEM AWAKENING</div>
+      </div>
+    `;
+
+    const estados = bootScreen.querySelectorAll('.boot-status-line');
+
+    await new Promise(r => setTimeout(r, 1300));
+    estados[0].classList.remove('active');
+    estados[0].classList.add('done');
+    estados[0].textContent = '✓ NEURAL CORE: ONLINE';
+
+    estados[1].classList.add('active');
+    await new Promise(r => setTimeout(r, 1100));
+    estados[1].classList.remove('active');
+    estados[1].classList.add('done');
+    estados[1].textContent = '✓ MEMORY LINK: SYNCHRONIZED';
+
+    estados[2].classList.add('active');
+    await new Promise(r => setTimeout(r, 900));
+    estados[2].classList.remove('active');
+    estados[2].classList.add('done');
+    estados[2].textContent = '✓ SYSTEM: READY';
+
+    await new Promise(r => setTimeout(r, 450));
+
+    bootScreen.style.transition = 'opacity 0.9s ease';
+    bootScreen.style.opacity = '0';
+
     setTimeout(() => {
-      bootScreen.style.transition = 'opacity 1s'; bootScreen.style.opacity = '0';
-      setTimeout(() => {
-        bootScreen.style.display = 'none'; chatScreen.classList.add('visible');
-        idChatActual = Date.now().toString();
-        reiniciarHistorial();
-        const saludo = idiomaActual === 'en' ? "Connection established. I am U4TRON. What do you want?" : "Conexion establecida. Soy U4TRON. Que quieres?";
-        agregarMensaje(saludo, 'ai', false, true);
-        historial.push({ role: "assistant", content: saludo });
-      }, 1000);
-    }, 1000);
+      bootScreen.style.display = 'none';
+      chatScreen.classList.add('visible');
+      idChatActual = Date.now().toString();
+      reiniciarHistorial();
+      const saludo = idiomaActual === 'en' ? "Connection established. I am U4TRON. What do you want?" : "Conexion establecida. Soy U4TRON. Que quieres?";
+      agregarMensaje(saludo, 'ai', false, true);
+      historial.push({ role: "assistant", content: saludo });
+    }, 900);
   }
 
   // ===== INTERRUPTOR DE EMERGENCIA (lee estado.json) =====
