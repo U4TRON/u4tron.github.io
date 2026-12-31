@@ -3430,24 +3430,24 @@ function agregarMensaje(texto, tipo, esCreadorStyle = false, noGuardar = false) 
 
     const estados = bootScreen.querySelectorAll('.boot-status-line');
 
-    await new Promise(r => setTimeout(r, 3500));
+    await new Promise(r => setTimeout(r, 5500));
     estados[0].classList.remove('active');
     estados[0].classList.add('done');
     estados[0].textContent = '✓ NEURAL CORE: ONLINE';
 
     estados[1].classList.add('active');
-    await new Promise(r => setTimeout(r, 3000));
+    await new Promise(r => setTimeout(r, 5000));
     estados[1].classList.remove('active');
     estados[1].classList.add('done');
     estados[1].textContent = '✓ MEMORY LINK: SYNCHRONIZED';
 
     estados[2].classList.add('active');
-    await new Promise(r => setTimeout(r, 2500));
+    await new Promise(r => setTimeout(r, 4500));
     estados[2].classList.remove('active');
     estados[2].classList.add('done');
     estados[2].textContent = '✓ SYSTEM: READY';
 
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise(r => setTimeout(r, 4100));
 
     bootScreen.style.transition = 'opacity 0.9s ease';
     bootScreen.style.opacity = '0';
